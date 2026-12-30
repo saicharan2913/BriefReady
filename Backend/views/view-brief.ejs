@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+&#x20;   <meta charset="UTF-8">
+&#x20;   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+&#x20;   <title>View Brief - BriefReady</title>
+&#x20;   <link rel="stylesheet" href="/css/site.css">
+</head>
+
+<body>
+
+<header class="site-header">     <nav class="nav-shell">         <a class="brand" href="/">             Brief<span class="brand-accent">Ready</span>         </a>
+
+
+    <div class="nav-links">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link active" href="/briefs">My Briefs</a>
+    </div>
+</nav>
+
+
+</header>
+
+<main class="page-shell" style="padding-top:50px; padding-bottom:60px;">
+
+
+<a href="/briefs" class="nav-link">← Back to My Briefs</a>
+
+<div id="brief-container" style="margin-top:30px;">
+    <p id="status">Loading brief...</p>
+</div>
+
+
+</main>
+
+<script>     const briefId = window.location.pathname.split("/").filter(Boolean).pop();      const container = document.getElementById("brief-container");     const status = document.getElementById("status");  
+    function addSection(title, content) 
+     {         const section = document.createElement("div");         section.className = "brief-block";          const heading = document.createElement("h3");         heading.textContent = title;          section.appendChild(heading);          if (Array.isArray(content)) {             if (content.length === 0) {                 const empty = document.createElement("p");                 empty.textContent = "No items available.";                 section.appendChild(empty);             }              content.forEach(item => {                 const p = document.createElement("p");                 p.className = "detail-item";                  if (typeof item === "string") {                     p.textContent = item;                 } else {                     p.textContent =                         item.requirement ||                         item.decision ||                         item.title ||                         item.question ||                         "Item";                                          const detail = document.createElement("small");                     detail.textContent =     item.originalReference ||
+item.reason ||
+item.whyItMatters ||
+item.description ||
+item.relatedRequirement ||
+"";                                                               section.appendChild(p);                      if (detail.textContent) {                         section.appendChild(detail);                     }                      return;                 }                  section.appendChild(p);             });         } else {             const p = document.createElement("p");             p.textContent = content || "Not available.";             section.appendChild(p);         }          container.appendChild(section);     }  
+     function enableEditing(brief) {
+    container.innerHTML = "";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Edit Your Brief";
+    container.appendChild(heading);
+
+    // Project Title
+    const titleInput = document.createElement("input");
+    titleInput.value = brief.projectTitle || "";
+    titleInput.placeholder = "Project Title";
+
+    // Project Overview
+    const overviewInput = document.createElement("textarea");
+    overviewInput.value = brief.projectOverview || "";
+    overviewInput.placeholder = "Project Overview";
+
+    container.append(titleInput, overviewInput);
+
+    // Configuration for editable sections
+    const sections = [
+        {
+            key: "confirmedRequirements",
+            title: "Confirmed Requirements",
+            fields: ["requirement", "originalReference"]
+        },
+        {
+            key: "unclearRequirements",
+            title: "Unclear Requirements",
+            fields: ["requirement", "reason", "originalReference"]
+        }, 
+        {
+           key: "missingDecisions",
+            title: "Missing Decisions",
+           fields: ["decision", "whyItMatters", "originalReference"]
+        },
+        {
+            key: "deliverables",
+            title: "Deliverables",
+            fields: ["title", "description", "completed"]
+        },
+        {
+            key: "clientQuestions",
+            title: "Questions to Ask the Client",
+            fields: ["question", "relatedRequirement"]
+        }
+    ];
+
+    const editors = {};
+
+    sections.forEach(section => {
+        const sectionHeading = document.createElement("h3");
+        sectionHeading.textContent = section.title;
+        container.appendChild(sectionHeading);
+
+        const list = document.createElement("div");
+        editors[section.key] = list;
+
+        function addItem(item = {}) {
+            const itemBox = document.createElement("div");
+            itemBox.className = "array-item";
+            itemBox.style.marginBottom = "20px";
+            itemBox.style.padding = "15px";
+            itemBox.style.border = "1px solid #ddd";
+            itemBox.style.borderRadius = "10px";
+
+            section.fields.forEach(field => {
+                const label = document.createElement("label");
+                label.textContent = field;
+
+                let input;
+
+                if (field === "completed") {
+                    input = document.createElement("input");
+                    input.type = "checkbox";
+                    input.checked = Boolean(item[field]);
+                } else {
+                    input = document.createElement("textarea");
+                    input.value = item[field] || "";
+                    input.placeholder = field;
+                    input.style.display = "block";
+                    input.style.width = "100%";
+                    input.style.marginBottom = "10px";
+                }
+
+                input.dataset.field = field;
+
+                itemBox.append(label, input);
+            });
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.textContent = "Remove";
+            removeButton.addEventListener("click", () => {
+                itemBox.remove();
+            });
+
+            itemBox.appendChild(removeButton);
+            list.appendChild(itemBox);
+        }
+
+        (brief[section.key] || []).forEach(item => {
+            addItem(item);
+        });
+
+        const addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.textContent = "+ Add Item";
+        addButton.addEventListener("click", () => addItem());
+
+        container.append(list, addButton);
+    });
+
+    // Save Button
+    const saveButton = document.createElement("button");
+    saveButton.textContent = "Save Changes";
+    saveButton.className = "primary-btn";
+
+    saveButton.addEventListener("click", async () => {
+        try {
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
+
+            const updatedData = {
+                projectTitle: titleInput.value,
+                projectOverview: overviewInput.value
+            };
+
+            sections.forEach(section => {
+                updatedData[section.key] = [
+                    ...editors[section.key].querySelectorAll(".array-item")
+                ].map(itemBox => {
+                    const item = {};
+
+                    itemBox.querySelectorAll("[data-field]").forEach(input => {
+                        item[input.dataset.field] =
+                            input.type === "checkbox"
+                                ? input.checked
+                                : input.value;
+                    });
+
+                    return item;
+                });
+            });
+
+            const response = await fetch(`/api/briefs/${briefId}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(updatedData)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Update failed.");
+            }
+
+            alert("Brief updated successfully!");
+            location.reload();
+
+        } catch (error) {
+            alert(error.message);
+            saveButton.disabled = false;
+            saveButton.textContent = "Save Changes";
+        }
+    });
+
+    container.appendChild(saveButton);
+}
+
+    
+
+
+
+     async function loadBrief() 
+ {         try {             const response = await fetch(`/api/briefs/${briefId}`);   
+              const data = await response.json();              if (!response.ok) {                 throw new Error(data.message || "Unable to load brief.");             }    
+
+
+     const brief = data.brief;          
+        container.replaceChildren();     
+        const title = document.createElement("h1");     
+        title.textContent = brief.projectTitle || "Untitled Project";        
+        const overview = document.createElement("p");       
+         overview.textContent = brief.projectOverview || "";    
+           container.append(title, overview);   
+            const editButton = document.createElement("button");
+        editButton.textContent = "Edit Brief";
+        editButton.className = "primary-btn";
+
+editButton.addEventListener("click", () => {
+    enableEditing(brief);
+});
+
+container.appendChild(editButton);
+            addSection("Original Client Request", brief.originalRequest);
+addSection("Confirmed Requirements", brief.confirmedRequirements);
+addSection("Unclear Requirements", brief.unclearRequirements);
+addSection("Missing Decisions", brief.missingDecisions);
+addSection("Deliverables", brief.deliverables);
+addSection("Questions to Ask the Client", brief.clientQuestions);
+         } catch (error) {             status.textContent = error.message;         }     } 
+              loadBrief(); </script>
+
+</body> </html>

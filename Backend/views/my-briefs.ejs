@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Briefs - BriefReady</title>
+    <link rel="stylesheet" href="/css/site.css">
+
+    <style>
+        .briefs-page {
+            max-width: 1100px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .briefs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 35px;
+        }
+
+        .saved-card {
+            background: white;
+            border: 1px solid #e7eaf1;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.04);
+        }
+
+        .saved-card h3 {
+            margin-bottom: 12px;
+            color: #17213a;
+        }
+
+        .saved-card p {
+            color: #69748b;
+            line-height: 1.6;
+        }
+
+        .saved-date {
+            font-size: 13px;
+            margin-top: 18px;
+        }
+
+        .empty-state {
+            text-align: center;
+            margin-top: 70px;
+            color: #69748b;
+        }
+
+        .brief-count {
+            color: #69748b;
+            margin-top: 10px;
+        }
+
+        .status-message {
+            margin-top: 30px;
+            color: #69748b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="nav-shell">
+
+            <a class="brand" href="/">
+                Brief<span class="brand-accent">Ready</span>
+            </a>
+
+            <div class="nav-links">
+                <a class="nav-link" href="/">Home</a>
+                <a class="nav-link active" href="/briefs">My Briefs</a>
+            </div>
+
+        </nav>
+    </header>
+
+
+    <main class="briefs-page">
+
+        <div>
+            <p class="eyebrow">YOUR WORKSPACE</p>
+
+            <h1>My Project Briefs</h1>
+
+            <p class="brief-count" id="brief-count">
+                Loading your saved briefs...
+            </p>
+        </div>
+
+
+        <div id="briefs-container" class="briefs-grid"></div>
+
+        <div id="status-message" class="status-message"></div>
+
+    </main>
+
+
+    <script>
+
+        const container = document.getElementById("briefs-container");
+        const countElement = document.getElementById("brief-count");
+        const statusMessage = document.getElementById("status-message");
+
+
+        function createElement(tag, className, text) {
+
+            const element = document.createElement(tag);
+
+            if (className) {
+                element.className = className;
+            }
+
+            if (text !== undefined) {
+                element.textContent = text;
+            }
+
+            return element;
+        }
+
+
+        async function loadBriefs() {
+
+            try {
+
+                const response = await fetch("/api/briefs");
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Unable to load briefs.");
+                }
+
+                container.replaceChildren();
+
+                countElement.textContent =
+                    `${data.count} saved project brief(s)`;
+
+
+                if (data.briefs.length === 0) {
+
+                    const empty = createElement(
+                        "div",
+                        "empty-state",
+                        "You haven't generated any briefs yet."
+                    );
+
+                    container.appendChild(empty);
+
+                    return;
+                }
+
+
+                data.briefs.forEach(brief => {
+
+                    const card = createElement("article", "saved-card");
+
+                    const title = createElement(
+                        "h3",
+                        "",
+                        brief.projectTitle || "Untitled Project"
+                    );
+
+                    const overview = createElement(
+                        "p",
+                        "",
+                        brief.projectOverview || "No overview available."
+                    );
+
+                    const date = createElement(
+                        "p",
+                        "saved-date",
+                        "Created: " +
+                        new Date(brief.createdAt).toLocaleDateString()
+                    );
+
+
+                    const confirmed = createElement(
+                        "p",
+                        "",
+                        `Confirmed requirements: ${
+                            brief.confirmedRequirements?.length || 0
+                        }`
+                    );
+
+                    const unclear = createElement(
+                        "p",
+                        "",
+                        `Unclear requirements: ${
+                            brief.unclearRequirements?.length || 0
+                        }`
+                    );
+
+
+                   const viewButton = createElement("a", "primary-btn", "View Brief →");
+                         viewButton.href = `/briefs/${brief._id}`;
+
+               card.append(
+                title,
+               overview,
+             confirmed,
+             unclear,
+              date,
+              viewButton
+         );
+
+               container.appendChild(card);
+
+                });
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                statusMessage.textContent = error.message;
+
+            }
+
+        }
+
+
+        loadBriefs();
+
+    </script>
+
+</body>
+</html>

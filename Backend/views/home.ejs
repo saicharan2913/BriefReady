@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Turn unstructured client requests into clear project briefs with BriefReady.">
+
+    <title>BriefReady - Clear briefs start here</title>
+
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <nav class="nav-shell" aria-label="Main navigation">
+
+            <a class="brand" href="/">
+                <span class="brand-mark">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+
+                <span>Brief<span class="brand-accent">Ready</span></span>
+            </a>
+
+            <div class="nav-links">
+                <a class="nav-link active" href="/">Home</a>
+                <a class="nav-link" href="/briefs">My Briefs</a>
+            </div>
+
+        </nav>
+    </header>
+
+
+    <main>
+
+        <!-- HERO SECTION -->
+        <section class="hero page-shell">
+
+            <div class="hero-copy">
+
+                <p class="eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    A clearer start to every project
+                </p>
+
+                <h1>
+                    Turn Client Requests Into
+                    <span>Clear Project Briefs</span>
+                </h1>
+
+                <p class="hero-description">
+                    BriefReady turns unstructured client requests into
+                    organized project briefs with AI, so you can
+                    understand the work and move forward with confidence.
+                </p>
+
+                <div class="trust-note">
+                    <span class="sparkle">✦</span>
+                    <span>From first message to a brief you can work with.</span>
+                </div>
+
+            </div>
+
+
+            <!-- REQUEST CARD -->
+            <div class="request-card">
+
+                <div class="card-heading">
+                    <div>
+                        <p class="card-kicker">START WITH THE REQUEST</p>
+                        <h2>What does your client need?</h2>
+                    </div>
+
+                    <span class="input-icon">✎</span>
+                </div>
+
+                <label class="visually-hidden" for="client-request">
+                    Paste your client's project request
+                </label>
+
+                <textarea
+                    id="client-request"
+                    name="originalRequest"
+                    placeholder="Paste the message or project description from your client here..."
+                ></textarea>
+
+                <div class="card-footer">
+
+                    <span class="character-hint">
+                        A few details are enough to begin.
+                    </span>
+
+                    <button
+                        class="generate-button"
+                        id="generate-btn"
+                        type="button"
+                    >
+                        Generate Brief <span>→</span>
+                    </button>
+
+                </div>
+
+                <p class="card-note">
+                    <span>✦</span>
+                    Clear requirements. Better conversations. Smoother projects.
+                </p>
+
+                <p id="error-message" class="error-message" role="alert"></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- LOADING SECTION -->
+        <section id="loading-section" class="loading-section" hidden>
+
+            <div class="loader"></div>
+
+            <h3>Creating your project brief...</h3>
+
+            <p>AI is organizing your client's requirements.</p>
+
+        </section>
+
+
+        <!-- GENERATED BRIEF SECTION -->
+        <section id="result-section" class="result-section" hidden>
+
+            <div class="result-container">
+
+                <div class="result-heading">
+
+                    <div>
+                        <p class="eyebrow">YOUR PROJECT BRIEF</p>
+
+                        <h2 id="project-title"></h2>
+
+                        <p class="result-subtitle">
+                            AI-generated project analysis
+                        </p>
+                    </div>
+
+                    <div class="result-actions">
+
+                        <button
+                            id="edit-btn"
+                            class="secondary-btn"
+                            type="button"
+                        >
+                            Edit Brief
+                        </button>
+
+                        <button
+                            id="copy-btn"
+                            class="primary-btn"
+                            type="button"
+                        >
+                            Copy Brief
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="result-card">
+
+                    <div class="brief-block">
+                        <h3>Project Overview</h3>
+                        <p id="project-overview" class="editable-content"></p>
+                    </div>
+
+
+                    <div class="brief-block">
+                        <h3>Confirmed Requirements</h3>
+                        <div id="confirmed-list"></div>
+                    </div>
+
+
+                    <div class="brief-block">
+                        <h3>Unclear / Missing Requirements</h3>
+                        <div id="unclear-list"></div>
+                    </div>
+                    <div class="brief-block">
+                 <h3>Missing Decisions</h3>
+                   <div id="missing-decisions-list"></div>
+               </div>
+
+                    <div class="brief-block">
+                        <h3>Deliverables Checklist</h3>
+                        <div id="deliverables-list"></div>
+                    </div>
+
+
+                    <div class="brief-block">
+                        <h3>Questions to Ask the Client</h3>
+                        <div id="questions-list"></div>
+                    </div>
+
+                </div>
+
+
+                <p class="result-footer">
+                    Review the generated brief and clarify missing
+                    requirements with your client before starting development.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- HOW IT WORKS -->
+        <section class="steps-section" id="how-it-works">
+
+            <div class="page-shell">
+
+                <div class="section-heading">
+
+                    <p class="eyebrow">SIMPLE BY DESIGN</p>
+
+                    <h2>From request to ready</h2>
+
+                    <p>
+                        Get a useful starting point without sorting
+                        through every detail yourself.
+                    </p>
+
+                </div>
+
+
+                <div class="steps-grid">
+
+                    <article class="step-card">
+
+                        <span class="step-number">01</span>
+
+                        <div class="step-icon request-icon">✎</div>
+
+                        <h3>Paste a client request</h3>
+
+                        <p>
+                            Start with the message, notes, or project
+                            description you already have.
+                        </p>
+
+                    </article>
+
+
+                    <article class="step-card">
+
+                        <span class="step-number">02</span>
+
+                        <div class="step-icon organize-icon">✦</div>
+
+                        <h3>Let AI organize requirements</h3>
+
+                        <p>
+                            See what's confirmed, what needs clarity,
+                            and what questions to ask.
+                        </p>
+
+                    </article>
+
+
+                    <article class="step-card">
+
+                        <span class="step-number">03</span>
+
+                        <div class="step-icon brief-icon">▤</div>
+
+                        <h3>Get an editable project brief</h3>
+
+                        <p>
+                            Turn the conversation into a structured
+                            brief you can refine.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+
+        <div class="page-shell footer-inner">
+
+            <a class="brand footer-brand" href="/">
+                <span class="brand-mark">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+
+                <span>Brief<span class="brand-accent">Ready</span></span>
+            </a>
+
+            <p>Make the next project easier to start.</p>
+
+        </div>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        const generateBtn = document.getElementById("generate-btn");
+        const requestInput = document.getElementById("client-request");
+
+        const loadingSection = document.getElementById("loading-section");
+        const resultSection = document.getElementById("result-section");
+
+        const errorMessage = document.getElementById("error-message");
+
+        const editBtn = document.getElementById("edit-btn");
+        const copyBtn = document.getElementById("copy-btn");
+
+        let currentBrief = null;
+        let editMode = false;
+
+
+        // CREATE HTML ELEMENTS
+        function createElement(tag, className, text) {
+
+            const element = document.createElement(tag);
+
+            if (className) {
+                element.className = className;
+            }
+
+            if (text !== undefined) {
+                element.textContent = text;
+            }
+
+            return element;
+        }
+
+
+        // RENDER GENERATED LISTS
+        function renderList(containerId, items, type) {
+
+            const container = document.getElementById(containerId);
+
+            container.replaceChildren();
+
+            if (!Array.isArray(items) || items.length === 0) {
+
+                container.appendChild(
+                    createElement("p", "empty-message", "No items available.")
+                );
+
+                return;
+            }
+
+
+            items.forEach(item => {
+
+                const card = createElement("div", "detail-item");
+
+
+                if (type === "confirmed") {
+
+                    card.appendChild(
+                        createElement("p", "item-title", item.requirement)
+                    );
+
+                    card.appendChild(
+                        createElement(
+                            "p",
+                            "item-reference",
+                            "Original reference: " + item.originalReference
+                        )
+                    );
+
+                }
+
+
+                else if (type === "unclear") {
+
+                    card.appendChild(
+                        createElement("p", "item-title", item.requirement)
+                    );
+
+                    card.appendChild(
+                        createElement("p", "item-description", item.reason)
+                    );
+
+                    if (item.originalReference) {
+
+                        card.appendChild(
+                            createElement(
+                                "p",
+                                "item-reference",
+                                "Original reference: " + item.originalReference
+                            )
+                        );
+
+                    }
+
+                }
+
+                else if (type === "missingDecisions") {
+
+                     card.appendChild(
+                          createElement("p", "item-title", item.decision)
+                     );
+
+                   card.appendChild(
+                   createElement("p", "item-description", item.whyItMatters)
+                           );
+ 
+                        if (item.originalReference) {
+                            card.appendChild(
+                             createElement(
+                                  "p",
+                                "item-reference",
+                             "Original reference: " + item.originalReference
+            )
+        );
+    }
+
+            }
+                else if (type === "deliverables") {
+
+                    const label = createElement("label", "check-item");
+
+                    const checkbox = document.createElement("input");
+
+                    checkbox.type = "checkbox";
+                    checkbox.checked = Boolean(item.completed);
+
+                    checkbox.addEventListener("change", () => {
+                        item.completed = checkbox.checked;
+                    });
+
+                    const content = createElement("div");
+
+                    content.appendChild(
+                        createElement("strong", "", item.title)
+                    );
+
+                    content.appendChild(
+                        createElement("p", "", item.description)
+                    );
+
+                    label.append(checkbox, content);
+
+                    card.appendChild(label);
+
+                }
+
+
+                else if (type === "questions") {
+
+                    card.appendChild(
+                        createElement("p", "item-title", item.question)
+                    );
+
+                    if (item.relatedRequirement) {
+
+                        card.appendChild(
+                            createElement(
+                                "p",
+                                "item-reference",
+                                "Related to: " + item.relatedRequirement
+                            )
+                        );
+
+                    }
+
+                }
+
+
+                container.appendChild(card);
+
+            });
+
+        }
+
+
+        // DISPLAY GENERATED BRIEF
+        function displayBrief(brief) {
+
+            currentBrief = brief;
+
+            document.getElementById("project-title").textContent =
+                brief.projectTitle || "Untitled Project";
+
+            document.getElementById("project-overview").textContent =
+                brief.projectOverview || "No overview available.";
+
+
+            renderList(
+                "confirmed-list",
+                brief.confirmedRequirements,
+                "confirmed"
+            );
+
+            renderList(
+                "unclear-list",
+                brief.unclearRequirements,
+                "unclear"
+            );
+            renderList(
+             "missing-decisions-list",
+              brief.missingDecisions,
+               "missingDecisions"
+            );
+            renderList(
+                "deliverables-list",
+                brief.deliverables,
+                "deliverables"
+            );
+
+            renderList(
+                "questions-list",
+                brief.clientQuestions,
+                "questions"
+            );
+
+
+            editMode = false;
+
+            document.getElementById("project-title").contentEditable = false;
+            document.getElementById("project-overview").contentEditable = false;
+
+            editBtn.textContent = "Edit Brief";
+
+            resultSection.hidden = false;
+
+            resultSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        }
+
+
+        // GENERATE BRIEF BUTTON
+        generateBtn.addEventListener("click", async () => {
+
+            const originalRequest = requestInput.value.trim();
+
+            errorMessage.textContent = "";
+
+            if (!originalRequest) {
+
+                errorMessage.textContent =
+                    "Please enter a project request first.";
+
+                requestInput.focus();
+
+                return;
+            }
+
+
+            generateBtn.disabled = true;
+            generateBtn.textContent = "Generating...";
+
+            resultSection.hidden = true;
+            loadingSection.hidden = false;
+
+
+            try {
+
+                const response = await fetch("/api/briefs/generate", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        originalRequest: originalRequest
+                    })
+
+                });
+
+
+                const data = await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.message || "Brief generation failed."
+                    );
+
+                }
+
+
+                if (!data.brief) {
+
+                    throw new Error(
+                        "The server did not return a generated brief."
+                    );
+
+                }
+
+
+                displayBrief(data.brief);
+
+            }
+
+
+            catch (error) {
+
+                console.error("Frontend error:", error);
+
+                errorMessage.textContent = error.message;
+
+            }
+
+
+            finally {
+
+                loadingSection.hidden = true;
+
+                generateBtn.disabled = false;
+
+                generateBtn.innerHTML = 'Generate Brief <span>→</span>';
+
+            }
+
+        });
+
+
+        // EDIT BRIEF
+        editBtn.addEventListener("click", () => {
+
+            editMode = !editMode;
+
+            const title = document.getElementById("project-title");
+
+            const overview = document.getElementById("project-overview");
+
+
+            title.contentEditable = editMode;
+
+            overview.contentEditable = editMode;
+
+
+            title.classList.toggle("editing", editMode);
+
+            overview.classList.toggle("editing", editMode);
+
+
+            editBtn.textContent = editMode
+                ? "Finish Editing"
+                : "Edit Brief";
+
+        });
+
+
+        // COPY BRIEF
+        copyBtn.addEventListener("click", async () => {
+
+            if (!currentBrief) {
+                return;
+            }
+
+
+            const text = [
+
+                "PROJECT TITLE",
+
+                document.getElementById("project-title").textContent,
+
+
+                "PROJECT OVERVIEW",
+
+                document.getElementById("project-overview").textContent,
+
+
+                "CONFIRMED REQUIREMENTS",
+
+                ...(currentBrief.confirmedRequirements || []).map(item =>
+                    "- " + item.requirement +
+                    "\n  Reference: " + item.originalReference
+                ),
+
+
+                "UNCLEAR REQUIREMENTS",
+
+                ...(currentBrief.unclearRequirements || []).map(item =>
+                    "- " + item.requirement + ": " + item.reason
+                ),
+                "MISSING DECISIONS",
+
+                  ...(currentBrief.missingDecisions || []).map(item =>
+                             "- " + item.decision +
+                    "\n  Why it matters: " + item.whyItMatters +
+                          (item.originalReference
+                    ? "\n  Reference: " + item.originalReference
+                             : "")
+                 ),
+
+                "DELIVERABLES",
+
+                ...(currentBrief.deliverables || []).map(item =>
+                    "- " + (item.completed ? "[x] " : "[ ] ") + item.title
+                ),
+
+
+                "CLIENT QUESTIONS",
+
+                ...(currentBrief.clientQuestions || []).map(item =>
+                    "- " + item.question
+                )
+
+            ].join("\n");
+
+
+            try {
+
+                await navigator.clipboard.writeText(text);
+
+                copyBtn.textContent = "Copied!";
+
+                setTimeout(() => {
+
+                    copyBtn.textContent = "Copy Brief";
+
+                }, 2000);
+
+            }
+
+
+            catch (error) {
+
+                console.error("Copy error:", error);
+
+                errorMessage.textContent =
+                    "Could not copy the brief. Please try again.";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
